@@ -5,10 +5,9 @@ Summary: ETL pipeline with SQLAlchemy, MySQL, and Docker
 Requires-Python: >=3.12
 Description-Content-Type: text/markdown
 Requires-Dist: atlas-provider-sqlalchemy==0.5.0
-Requires-Dist: awscrt==0.32.2
 Requires-Dist: boto3==1.43.46
 Requires-Dist: botocore==1.43.46
-Requires-Dist: dotenv==0.9.9
+Requires-Dist: python-dotenv==1.2.2
 Requires-Dist: numpy>=2.5.1
 Requires-Dist: pandas==3.0.3
 Requires-Dist: pyarrow>=25.0.1

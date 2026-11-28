@@ -52,6 +52,6 @@ try:
         Base.metadata.create_all(engine)
         logger.debug("Successfully connected to the Database")
 except exc.OperationalError as e:
-        raise
         print("Connection Lost")
         logger.error(f"Error occured while connecting to database")
+        raise

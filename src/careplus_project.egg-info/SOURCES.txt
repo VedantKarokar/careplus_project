@@ -1,6 +1,8 @@
 README.md
 pyproject.toml
-src/aws_config/tickets_lambda_setup.py
+src/aws_infra/lambda_config.py
+src/aws_infra/s3_config.py
+src/aws_infra/trigger_config.py
 src/careplus_project.egg-info/PKG-INFO
 src/careplus_project.egg-info/SOURCES.txt
 src/careplus_project.egg-info/dependency_links.txt
@@ -10,6 +12,7 @@ src/logging_config/__init__.py
 src/logging_config/log_config.py
 src/logs_pipeline/__init__.py
 src/logs_pipeline/bronze.py
+src/logs_pipeline/silver.py
 src/tickets_pipeline/__init__.py
 src/tickets_pipeline/bronze.py
 src/tickets_pipeline/silver.py

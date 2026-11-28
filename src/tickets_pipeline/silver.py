@@ -25,7 +25,7 @@ def transform_data(data):
     df = df.to_parquet()
     return df
 
-def read_data(bucket, key):
+def read_data(bucket: str, key: str):
     # Read data from S3
     s3_object = s3_resource.Object(bucket, key)
     content = s3_object.get()['Body'].read().decode('utf-8')

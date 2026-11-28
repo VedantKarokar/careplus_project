@@ -5,7 +5,7 @@ from logging_config.log_config import setup_logging
 logger = setup_logging()
 
 class S3Bucket:
-    def __init__(self, bucket: str, region: str):
+    def __init__(self, bucket: str | None, region: str | None):
         self.bucket = bucket
         self.region = region
         self.client = bt3.client('s3', region_name=region)

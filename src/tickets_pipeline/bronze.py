@@ -14,6 +14,8 @@ logger = setup_logging(name = "tickets")
 
 load_dotenv()
 
+s3_bucket = S3Bucket(bucket = os.getenv("AWS_BUCKET"), region = os.getenv("AWS_REGION"))
+
 def upload_data(data, key):
     # Buffer(file like object on memory) for AWS
     csv_buffer = StringIO()
@@ -21,7 +23,7 @@ def upload_data(data, key):
         csv_buffer,
         index = False
         )  # We write to the file like object created on memory
-    S3Bucket.upload(
+    s3_bucket.upload(
         key = key,
         body = csv_buffer.getvalue()
         )
@@ -36,9 +38,9 @@ def begin_ingestion():
         else:
             # upload to s3
             s3_key = f"support_tickets/raw/tickets.csv"
-            return upload_data(df = df,
-                             key = s3_key
-                             )
+            return upload_data(data = df,
+                               key = s3_key
+                               )
 
 try:
     begin_ingestion()

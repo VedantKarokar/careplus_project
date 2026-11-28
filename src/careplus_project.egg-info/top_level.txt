@@ -1,4 +1,4 @@
-aws_config
+aws_infra
 logging_config
 logs_pipeline
 tickets_pipeline

@@ -4,7 +4,7 @@ from botocore.exceptions import ClientError
 from dotenv import load_dotenv
 from logging_config.log_config import setup_logging
 
-logger = setup_logging(name = "logs")
+logger = setup_logging()
 
 load_dotenv()
 
@@ -12,7 +12,7 @@ lambda_client = boto3.client('lambda')
 s3_client = boto3.client('s3')
 s3_resource = boto3.resource('s3')
 
-def create_trigger(lambda_func_name:str , s3_bucket_name:str, s3_object_key:str):
+def create_trigger(lambda_func_name, s3_bucket_name, s3_object_key):
     # Grant S3 permission to invoke the Lambda function
     try:
         lambda_client.add_permission(
