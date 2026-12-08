@@ -9,7 +9,7 @@ data "external_schema" "sqlalchemy" {
 
 env "sqlalchemy" {
     src = data.external_schema.sqlalchemy.url
-    url = getenv("MIGRATION_DB_URL")
+    url = "mysql://root:kay0123@localhost:3306/careplus_support_db"
     dev = "docker://mysql/8/dev"
     migration {
         dir = "file://src/tickets_pipeline/db/migrations"
