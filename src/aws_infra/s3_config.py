@@ -12,7 +12,7 @@ class S3Bucket:
         self.client = bt3.client("s3", region_name=region)
         pass
 
-    def create(self, **kwargs):
+    def create_bucket(self, **kwargs):
         try:
             return self.client.create_bucket(
                 Bucket=self.bucket,
@@ -23,14 +23,7 @@ class S3Bucket:
             logger.error("Failed to create bucket %s: %s", self.bucket, e)
             raise
 
-    def upload(
-        self,
-        body,
-        key,
-        content_type="application/octet-stream",
-        if_none_match="*",
-        **kwargs,
-    ):
+    def upload(self,body,key,content_type="application/octet-stream",if_none_match="*",**kwargs,):
         try:
             return self.client.put_object(
                 Body=body,

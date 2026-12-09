@@ -1,5 +1,13 @@
-import boto3 as bt3
 import os
+from dotenv import load_dotenv
+import boto3 as bt3
+from botocore.exceptions import BotoCoreError, ClientError
+
+from src.logging_config.log_config import setup_logging
+
+logger = setup_logging()
+
+load_dotenv()
 
 class Redshift:
     def __init__(self, cluster_id: str, region: str):
@@ -7,25 +15,36 @@ class Redshift:
         self.region = region
         self.client = bt3.client('redshift', region_name=region)
 
-    def create(self, **kwargs):
+    def create_cluster(self, **kwargs):
         try:
             return self.client.create_cluster(
-                DBName='CareplusSupportDB',
                 ClusterIdentifier=self.cluster_id,
-                ClusterType='single-node',
-                NodeType='dc2.large',
+                NodeType="dc2.large",
                 MasterUsername=os.getenv("AWS_REDSHIFT_MASTER_USERNAME"),
+                DBName="CareplusSupportDB",
                 MasterUserPassword=os.getenv("AWS_REDSHIFT_MASTER_PASSWORD"),
-                **kwargs
+                ClusterType="single-node",
+                IamRoles=os.getenv("AWS_REDSHIFT_IAM_ROLE"),
+                **kwargs,
             )
-        except:
-            pass
+        except (BotoCoreError, ClientError) as error:
+            logger.error(
+                "Failed to create Redshift cluster %s: %s",
+                self.cluster_id,
+                error,
+            )
+            raise
 
-    def delete(self, **kwargs):
+    def delete_cluster(self, **kwargs):
         try:
             return self.client.delete_cluster(
                 ClusterIdentifier=self.cluster_id,
-                **kwargs
+                **kwargs,
             )
-        except:
-            pass
+        except (BotoCoreError, ClientError) as error:
+            logger.error(
+                "Failed to delete Redshift cluster %s: %s",
+                self.cluster_id,
+                error,
+            )
+            raise

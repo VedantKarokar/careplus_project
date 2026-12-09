@@ -1,42 +1,54 @@
-import boto3 as bt3
 import os
+import boto3 as bt3
+from botocore.exceptions import BotoCoreError, ClientError
+
+from src.logging_config.log_config import setup_logging
+
+logger = setup_logging()
+
 
 class Lambda:
     def __init__(self, function_name: str, region: str):
         self.function = function_name
         self.region = region
-        self.client = bt3.client('lambda', region_name=region)
-        pass
+        self.client = bt3.client("lambda", region_name=region)
 
-    def create(self, role, code_file, **kwargs):
+    def create_function(self, role, code_file, **kwargs):
         try:
             return self.client.create_function(
                 FunctionName=self.function,
-                Runtime='python3.12',
+                Runtime="python3.12",
                 Role=role,
-                Handler='...',
-                Code={
-                    'ZipFile': code_file
-                },
+                Handler="...",
+                Code={"ZipFile": code_file},
                 Timeout=30,
-                PackageType='Zip',
-                Layers=[
-                    'string',
-                ],
-                **kwargs
+                PackageType="Zip",
+                Layers=["string"],
+                **kwargs,
             )
-        except:
-            pass
+        except (BotoCoreError, ClientError) as error:
+            logger.error(
+                "Failed to create Lambda function %s: %s",
+                self.function,
+                error,
+            )
+            raise
+
     def update_code(self, code_file, **kwargs):
         try:
             return self.client.update_function_code(
                 FunctionName=self.function,
                 ZipFile=code_file,
-                S3ObjectStorageMode='COPY',
+                S3ObjectStorageMode="COPY",
                 Publish=True,
                 DryRun=False,
-                RevisionId='string',
-                **kwargs
+                RevisionId="string",
+                **kwargs,
             )
-        except:
-            pass
+        except (BotoCoreError, ClientError) as error:
+            logger.error(
+                "Failed to update Lambda function code for %s: %s",
+                self.function,
+                error,
+            )
+            raise
