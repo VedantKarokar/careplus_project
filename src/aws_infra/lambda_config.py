@@ -52,3 +52,23 @@ class Lambda:
                 error,
             )
             raise
+
+    def add_permission(
+        self, statement_id, action, principal, source_arn, source_account
+    ):
+        try:
+            return self.client.add_permission(
+                FunctionName=self.function,
+                StatementId=statement_id,  # "s3-trigger-permission",
+                Action=action,  # "lambda:InvokeFunction",
+                Principal=principal,  # "s3.amazonaws.com",
+                SourceArn=source_arn,  # f'arn:aws:s3:::{os.getenv("AWS_BUCKET")}',
+                SourceAccount=source_account,  # f'{os.getenv("AWS_ACCOUNT_ID")}',
+            )
+        except (BotoCoreError, ClientError) as error:
+            logger.error(
+                "Failed to add permission to Lambda function %s: %s",
+                self.function,
+                error,
+            )
+            raise

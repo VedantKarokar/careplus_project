@@ -23,7 +23,14 @@ class S3Bucket:
             logger.error("Failed to create bucket %s: %s", self.bucket, e)
             raise
 
-    def upload(self,body,key,content_type="application/octet-stream",if_none_match="*",**kwargs,):
+    def upload(
+        self,
+        body,
+        key,
+        content_type="application/octet-stream",
+        if_none_match="*",
+        **kwargs,
+    ):
         try:
             return self.client.put_object(
                 Body=body,
@@ -35,4 +42,36 @@ class S3Bucket:
             )
         except ClientError as e:
             logger.error("Failed to upload %s to %s: %s", key, self.bucket, e)
+            raise
+
+    def put_notification_configuration(
+        self, bucket, id, lambda_func_arn, s3_object_key, **kwargs
+    ):
+        try:
+            return self.client.put_bucket_notification_configuration(
+                Bucket=bucket,
+                NotificationConfiguration={
+                    "LambdaFunctionConfigurations": [
+                        {
+                            "Id": id,
+                            "LambdaFunctionArn": lambda_func_arn,
+                            "Events": ["s3:ObjectCreated:*"],
+                            "Filter": {
+                                "Key": {
+                                    "FilterRules": [
+                                        {"Name": "prefix", "Value": s3_object_key},
+                                    ]
+                                }
+                            },
+                        },
+                    ]
+                },
+                **kwargs,
+            )
+        except ClientError as e:
+            logger.error(
+                "Failed to get notification configuration for bucket %s: %s",
+                self.bucket,
+                e,
+            )
             raise

@@ -15,18 +15,6 @@ s3_resource = boto3.resource("s3")
 
 def create_trigger(lambda_func_name, s3_bucket_name, s3_object_key):
     # Grant S3 permission to invoke the Lambda function
-    try:
-        lambda_client.add_permission(
-            FunctionName=lambda_func_name,
-            StatementId="s3-ingestion-trigger-permission",
-            Action="lambda:InvokeFunction",
-            Principal="s3.amazonaws.com",
-            SourceArn=f'arn:aws:s3:::{os.getenv("AWS_BUCKET")}',
-            SourceAccount=f'{os.getenv("AWS_ACCOUNT_ID")}',
-        )
-    except ClientError as e:
-        if e.response["Error"]["Code"] != "ResourceConflictExcecption":
-            raise
     new_config = {
         "Id": f"{lambda_func_name}-trigger",
         "LambdaFunctionArn": f'arn:aws:s3:::{os.getenv("AWS_BUCKET")}',
@@ -44,8 +32,7 @@ def create_trigger(lambda_func_name, s3_bucket_name, s3_object_key):
         existing = {}
 
     configs = [
-        conf
-        for conf in existing.get("LambdaFunctionConfigurations", [])
+        conf for conf in existing.get("LambdaFunctionConfigurations", [])
         if conf.get("LambdaFunctionArn") != f'arn:aws:s3:::{os.getenv("AWS_BUCKET")}'
     ]
     configs.append(new_config)

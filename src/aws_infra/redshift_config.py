@@ -10,21 +10,21 @@ logger = setup_logging()
 load_dotenv()
 
 class Redshift:
-    def __init__(self, cluster_id: str, region: str):
+    def __init__(self, cluster_id: str | None, region: str | None):
         self.cluster_id = cluster_id
         self.region = region
         self.client = bt3.client('redshift', region_name=region)
 
-    def create_cluster(self, **kwargs):
+    def create_cluster(self, dbname: str | None,**kwargs):
         try:
             return self.client.create_cluster(
                 ClusterIdentifier=self.cluster_id,
                 NodeType="dc2.large",
                 MasterUsername=os.getenv("AWS_REDSHIFT_MASTER_USERNAME"),
-                DBName="CareplusSupportDB",
+                DBName=dbname,
                 MasterUserPassword=os.getenv("AWS_REDSHIFT_MASTER_PASSWORD"),
                 ClusterType="single-node",
-                IamRoles=os.getenv("AWS_REDSHIFT_IAM_ROLE"),
+                IamRoles=[os.getenv("AWS_ROLE_NAME")],
                 **kwargs,
             )
         except (BotoCoreError, ClientError) as error:
